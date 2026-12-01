@@ -35,7 +35,7 @@
       "message": "Build quality checks passed."
     }
   ],
-  "generated_at": "2026-11-28T03:02:58-03:00",
+  "generated_at": "2026-11-30T22:29:18-03:00",
   "last_good_sources": {},
   "metrics": {
     "current": {
@@ -45,7 +45,7 @@
           "name": "Filamentos3D",
           "product_count": 323,
           "status": "ok",
-          "total_stock_units": 10572
+          "total_stock_units": 9670
         },
         "grupo_senz": {
           "name": "Grupo Senz",
@@ -57,10 +57,10 @@
           "name": "MundoInsumos",
           "product_count": 241,
           "status": "ok",
-          "total_stock_units": 5454
+          "total_stock_units": 4961
         }
       },
-      "total_stock_units": 19562
+      "total_stock_units": 18167
     },
     "previous": {
       "product_count": 376,
