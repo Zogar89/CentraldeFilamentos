@@ -1,8 +1,11 @@
 {
   "checks": [
     {
+      "failed_sources": [
+        "filamentos3d"
+      ],
       "name": "source_errors",
-      "status": "passed"
+      "status": "warning"
     },
     {
       "name": "enrichment",
@@ -30,15 +33,47 @@
   ],
   "events": [
     {
-      "code": "publish_ok",
-      "level": "info",
-      "message": "Build quality checks passed."
+      "code": "source_error",
+      "level": "warning",
+      "message": "HTTPSConnectionPool(host='filamentos3d.com.ar', port=443): Max retries exceeded with url: /grilon3.php (Caused by NewConnectionError(\"HTTPSConnection(host='filamentos3d.com.ar', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))",
+      "source_id": "filamentos3d"
     }
   ],
-  "generated_at": "2026-12-09T23:39:37-03:00",
-  "last_good_sources": {},
+  "generated_at": "2026-12-11T02:33:43-03:00",
+  "last_good_sources": {
+    "filamentos3d": {
+      "generated_at": "2026-12-09T23:39:37-03:00",
+      "name": "Filamentos3D",
+      "product_count": 323,
+      "total_stock_units": 6574
+    }
+  },
   "metrics": {
     "current": {
+      "product_count": 376,
+      "sources": {
+        "filamentos3d": {
+          "name": "Filamentos3D",
+          "product_count": 323,
+          "status": "error",
+          "total_stock_units": 6574
+        },
+        "grupo_senz": {
+          "name": "Grupo Senz",
+          "product_count": 248,
+          "status": "ok",
+          "total_stock_units": 8191
+        },
+        "mundoinsumos": {
+          "name": "MundoInsumos",
+          "product_count": 241,
+          "status": "ok",
+          "total_stock_units": 5284
+        }
+      },
+      "total_stock_units": 20049
+    },
+    "previous": {
       "product_count": 376,
       "sources": {
         "filamentos3d": {
@@ -61,33 +96,9 @@
         }
       },
       "total_stock_units": 20526
-    },
-    "previous": {
-      "product_count": 376,
-      "sources": {
-        "filamentos3d": {
-          "name": "Filamentos3D",
-          "product_count": 323,
-          "status": "ok",
-          "total_stock_units": 8014
-        },
-        "grupo_senz": {
-          "name": "Grupo Senz",
-          "product_count": 248,
-          "status": "ok",
-          "total_stock_units": 8262
-        },
-        "mundoinsumos": {
-          "name": "MundoInsumos",
-          "product_count": 241,
-          "status": "ok",
-          "total_stock_units": 6527
-        }
-      },
-      "total_stock_units": 22803
     }
   },
   "should_publish": true,
-  "status": "ok",
-  "summary": "Publicacion habilitada. No se detectaron errores criticos."
+  "status": "degraded",
+  "summary": "Actualización parcial. Se publicaron las lecturas que pasaron los controles."
 }
