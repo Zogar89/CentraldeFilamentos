@@ -687,6 +687,14 @@
             "grupo_senz": 4578,
             "mundoinsumos": 4204
           }
+        },
+        {
+          "captured_at": "2026-12-16T22:43:38-03:00",
+          "providers": {
+            "filamentos3d": 4656,
+            "grupo_senz": 4578,
+            "mundoinsumos": 4204
+          }
         }
       ],
       "date": "2026-12-16",
@@ -697,7 +705,7 @@
       }
     }
   ],
-  "generated_at": "2026-12-16T17:54:03-03:00",
+  "generated_at": "2026-12-16T22:43:38-03:00",
   "providers": [
     {
       "id": "mundoinsumos",
