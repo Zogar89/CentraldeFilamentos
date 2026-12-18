@@ -35,10 +35,34 @@
       "message": "Build quality checks passed."
     }
   ],
-  "generated_at": "2026-12-17T18:53:57-03:00",
+  "generated_at": "2026-12-18T14:30:58-03:00",
   "last_good_sources": {},
   "metrics": {
     "current": {
+      "product_count": 376,
+      "sources": {
+        "filamentos3d": {
+          "name": "Filamentos3D",
+          "product_count": 323,
+          "status": "ok",
+          "total_stock_units": 6654
+        },
+        "grupo_senz": {
+          "name": "Grupo Senz",
+          "product_count": 248,
+          "status": "ok",
+          "total_stock_units": 4337
+        },
+        "mundoinsumos": {
+          "name": "MundoInsumos",
+          "product_count": 241,
+          "status": "ok",
+          "total_stock_units": 6627
+        }
+      },
+      "total_stock_units": 17618
+    },
+    "previous": {
       "product_count": 376,
       "sources": {
         "filamentos3d": {
@@ -61,30 +85,6 @@
         }
       },
       "total_stock_units": 16674
-    },
-    "previous": {
-      "product_count": 376,
-      "sources": {
-        "filamentos3d": {
-          "name": "Filamentos3D",
-          "product_count": 323,
-          "status": "ok",
-          "total_stock_units": 7579
-        },
-        "grupo_senz": {
-          "name": "Grupo Senz",
-          "product_count": 248,
-          "status": "ok",
-          "total_stock_units": 4530
-        },
-        "mundoinsumos": {
-          "name": "MundoInsumos",
-          "product_count": 241,
-          "status": "ok",
-          "total_stock_units": 4915
-        }
-      },
-      "total_stock_units": 17024
     }
   },
   "should_publish": true,
