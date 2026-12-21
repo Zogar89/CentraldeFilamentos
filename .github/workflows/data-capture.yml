@@ -3,8 +3,8 @@ name: Capture Stock Data
 on:
   workflow_dispatch:
   schedule:
-    # Dias habiles 09, 12, 15 y 18 hs Argentina (UTC-3).
-    - cron: "0 12,15,18,21 * * 1-5"
+    # Dias habiles 10:45 y 16:45 hs Argentina (UTC-3).
+    - cron: "45 13,19 * * 1-5"
 
 permissions:
   contents: write

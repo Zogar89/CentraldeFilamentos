@@ -143,7 +143,7 @@ GitHub Pages esta configurado con `build_type: legacy` y publica desde la rama `
 
 La publicacion esta separada en tres procesos:
 
-- `.github/workflows/data-capture.yml`: captura stock de lunes a viernes a las 12, 15, 18 y 21 UTC, que corresponden a las 09, 12, 15 y 18 hs de Argentina. Actualiza `public/data/*.json` y los publica en `gh-pages/data/` sin correr Vite.
+- `.github/workflows/data-capture.yml`: captura stock de lunes a viernes a las 13:45 y 19:45 UTC, que corresponden a las 10:45 y 16:45 hs de Argentina. Actualiza `public/data/*.json` y los publica en `gh-pages/data/` sin correr Vite.
 - `.github/workflows/pages.yml`: publica la interfaz. Corre manualmente o cuando cambian archivos de UI/configuracion, ejecuta `npm run build` y copia `dist/` a `gh-pages`.
 - `.github/workflows/thumbnails.yml`: genera y publica miniaturas. Corre manualmente o cuando cambian imagenes fuente en `public/assets/**`, sin mezclarse con la captura de stock diaria.
 

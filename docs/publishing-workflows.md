@@ -59,8 +59,8 @@ No debe:
 
 Schedule:
 
-- Lunes a viernes a las 12, 15, 18 y 21 UTC.
-- Equivale a 09, 12, 15 y 18 hs Argentina.
+- Lunes a viernes a las 13:45 y 19:45 UTC.
+- Equivale a 10:45 y 16:45 hs Argentina.
 
 ### Publish UI
 
