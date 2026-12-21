@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import pytest
+
 from centraldefilamentos.connectors.google_sheet import build_csv_export_url, parse_sheet_csv
 from centraldefilamentos.providers import SOURCES
 
@@ -46,8 +48,44 @@ def test_parse_sheet_csv_supports_mundoinsumos_headers():
     assert len(items) == 3
     assert items[0].original_name == "GRILON3 PLA 02_G1_NEGRO 1.75 MM X 1 KG"
     assert items[0].stock_quantity == 114
+    assert items[0].provider_sku == "M10ING175CJ"
+    assert items[0].provider_ean == "7798049652795"
     assert items[1].stock_quantity is None
     assert items[2].stock_quantity is None
+
+
+def test_rejects_missing_stock_column():
+    with pytest.raises(ValueError, match="stock"):
+        parse_sheet_csv("Nombre,Precio\nPLA Blanco,25000", SOURCES["grupo_senz"], "2026-12-21")
+
+
+def test_sheet_stock_does_not_join_unrelated_digits_or_mistake_missing_data_for_zero():
+    csv_text = """Nombre,Stock
+PLA Blanco,"1.234,00"
+PLA Rojo,"12,00"
+PLA Azul,sin datos
+PLA Negro,consultar 24 h
+PLA Verde,10 a 15
+PLA Rosa,sin stock
+"""
+    items = parse_sheet_csv(csv_text, SOURCES["grupo_senz"], "2026-12-21")
+    assert [item.stock_quantity for item in items] == [1234, 12, None, None, None, 0]
+
+
+def test_mundoinsumos_skips_accessories_and_glue_until_filaments_resume():
+    csv_text = """Código,Descripción,Código,STOCK REAL,PEDIDO
+ACCESORIOS,,,,
+BOMBILLA,BOMBILLA METALICA,,70,
+PEGAMENTO CIANOCRILATO "PEGALO",,,,
+600,10 GRMS,,595,
+GAMA ABS,,,,
+M09IAM175CJ,GRILON3 ABS 06_AMARILLO 1.75 MM X 1 KG,7798049653051,42,
+"""
+    items = parse_sheet_csv(csv_text, SOURCES["mundoinsumos"], updated_at="2026-12-21")
+
+    assert [(item.original_name, item.stock_quantity) for item in items] == [
+        ("GRILON3 ABS 06_AMARILLO 1.75 MM X 1 KG", 42)
+    ]
 
 
 def test_parse_sheet_csv_repairs_mojibake_headers_from_export_response():

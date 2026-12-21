@@ -1,3 +1,4 @@
+import { canonicalProductId } from "./productAliases.js";
 import {
   formatPresentation,
   lineLabel,
@@ -280,7 +281,7 @@ export function incrementQuoteListItem(items, product) {
 
 export function reconcileQuoteList(items, products) {
   const productById = new Map((products || []).map((product) => [product.id, product]));
-  const nextItems = [];
+  const nextItems = new Map();
   let removedCount = 0;
 
   for (const item of normalizeQuoteList({
@@ -288,16 +289,20 @@ export function reconcileQuoteList(items, products) {
     items,
     settings: defaultSettings,
   }).items) {
-    const product = productById.get(item.productId);
+    const isSpool = /\b800\s*GRAMOS?\b/i.test(item.originalName);
+    const migratedId = canonicalProductId(item.productId, isSpool ? "mundoinsumos" : undefined);
+    const product = (isSpool && productById.get(migratedId)) ||
+      productById.get(item.productId) || productById.get(migratedId);
     if (!product) {
       removedCount += 1;
       continue;
     }
-    nextItems.push(snapshotQuoteItem(product, item.quantity));
+    const previous = nextItems.get(product.id);
+    nextItems.set(product.id, snapshotQuoteItem(product, item.quantity + (previous?.quantity || 0)));
   }
 
   return {
-    items: nextItems,
+    items: [...nextItems.values()],
     settings: { ...defaultSettings },
     storageAvailable: true,
     resetReason: "",
@@ -334,7 +339,9 @@ export function initializeQuoteList(quoteList, catalogResult) {
   return {
     ...reconciled,
     settings: current.settings,
-    shouldSave: reconciled.removedCount > 0,
+    shouldSave: reconciled.removedCount > 0 ||
+      reconciled.items.some((item, index) => item.productId !== current.items[index]?.productId) ||
+      reconciled.items.length !== current.items.length,
     catalogAvailable: true,
   };
 }

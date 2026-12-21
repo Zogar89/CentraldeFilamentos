@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import pytest
 
 from centraldefilamentos.models import RawStockItem
@@ -16,6 +18,51 @@ def raw(name: str, source_id: str = "filamentos3d", brand_hint: str = "") -> Raw
         brand_hint=brand_hint,
         updated_at="2026-05-12T12:00:00-03:00",
     )
+
+
+@pytest.mark.parametrize("line", ["PLA", "PLA INGEO", "PLA FAST", "PLA GAMA 1", "PLA 01_G1_"])
+def test_pla_fast_keeps_standard_id(line):
+    fields = normalize_record(raw(f"GRILON3 {line} BLANCO 1.75 MM X 1 KG"))
+    assert build_product_id(fields) == "pla-blanco-175-1000-grilon3"
+    assert build_display_name(fields) == "PLA Fast Blanco Grilon3 1 kg 1.75 mm"
+
+
+def test_carpincho_limited_edition_matches_provider_spool():
+    item = raw("PLA Carpincho Serie Limitada", source_id="grilon3_catalog", brand_hint="Grilon3")
+    official = replace(item, source_url="https://grilon3.com.ar/producto/pla-carpincho-serie-limitada/")
+    supplier = raw("GRILON3 PLA 920_SL_CARPINCHO 1.75 MM X 1 KG")
+    assert normalize_record(official) == normalize_record(supplier)
+    assert normalize_record(item).weight_g is None
+    assert normalize_record(raw("GRILON3 PLA SERIE LIMITADA")).color != "Carpincho"
+
+
+def test_grilon3_official_titles_and_sizes_stay_distinct():
+    hyper = normalize_record(raw("PLA Hyper Blanco", source_id="grilon3_catalog", brand_hint="Grilon3"))
+    assert build_product_id(hyper) == "pla-pla-850-blanco-175-1000-grilon3"
+    maxi = normalize_record(raw("NUEVO MAXI GRILON3 PLA PRO HYPER 01_BLANCO 1.75 MM X 2.5 KG"))
+    assert build_product_id(maxi) == "pla-pla-850-blanco-175-2500-grilon3"
+    assert build_display_name(maxi).startswith("PLA 850 Blanco")
+    assert normalize_record(raw("GRILON3 PLA NT 870 BLANCO 1.75 MM X 1 KG")).variant == "PLA 870"
+    assert normalize_record(raw("3N3 PLA 01_G1_BLANCO 1.75 MM X 1 KG")).subrange == "Standard"
+    assert normalize_record(raw("GRILON3 PLA BLANCO 2.85 MM X 1 KG")).subrange == "Standard"
+    fluo = normalize_record(raw("GRILON3 PLA PRO HYPER NARANJA FLUO 1.75 MM X 1 KG"))
+    assert build_product_id(fluo) == "pla-pro-naranja-fluo-175-1000-grilon3"
+    assert build_display_name(fluo).startswith("PLA Hyper Naranja Fluo")
+
+
+def test_other_grilon3_aliases_preserve_presentation_and_color():
+    nova = normalize_record(raw("GRILON3 PETG NOVA 1.75 MM X 1 KG"))
+    assert nova == normalize_record(raw("GRILON3 PETG CLEAR NOVA 1.75 MM X 1 KG"))
+    assert build_product_id(nova) == "petg-nova-175-1000-grilon3"
+    assert build_display_name(nova).startswith("PETG Clear Nova")
+    for kg in (1, 4):
+        perla = normalize_record(raw(f"GRILON3 BOUTIQUE PERLA 1.75 MM X {kg} KG"))
+        assert perla == normalize_record(raw(f"GRILON3 BOUTIQUE PERLA CÁLIDO 1.75 MM X {kg} KG"))
+        assert perla != normalize_record(raw(f"GRILON3 BOUTIQUE PERLA FRÍO 1.75 MM X {kg} KG"))
+    spool = normalize_record(raw("GRILON3 PP-T 01_BLANCO 1.75 MM X  800 GRAMOS"))
+    sample = normalize_record(raw("SAMPLER GRILON3 PP-T 01_BLANCO 1.75 MM X 17 M"))
+    assert spool.weight_g == 800
+    assert build_product_id(spool) != build_product_id(sample)
 
 
 def test_normalizes_grilon3_pla_negro():
@@ -162,7 +209,7 @@ def test_product_id_includes_brand_and_format():
 @pytest.mark.parametrize(
     ("name", "expected_subrange", "expected_finish"),
     [
-        ("GRILON3 PLA NEGRO 1.75 MM X 1 KG", "Standard", ""),
+        ("GRILON3 PLA NEGRO 1.75 MM X 1 KG", "PLA Fast", ""),
         ("GRILON3 ASTRA DARK 1.75 MM X 1 KG", "Astra", "Glitter"),
         ("GRILON3 PLA SILK AZUL 1.75 MM X 1 KG", "Silk", "Brillo metálico"),
         ("GRILON3 PLA WOOD NOGAL 1.75 MM X 1 KG", "Wood", "Madera"),

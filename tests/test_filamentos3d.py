@@ -100,6 +100,18 @@ def test_parse_filamentos3d_html_supports_real_grilon3_table_shape():
         "GRILON3 ABS 04_GRIS PLATA 1.75 MM X 1 KG",
     ]
     assert [item.stock_quantity for item in items] == [93, 0]
+    assert items[0].provider_sku == "M09IBL175CJ"
+
+
+def test_filamentos3d_prefers_stock_header_over_adjacent_price():
+    html = """
+    <table>
+      <tr><th>SKU Fábrica</th><th>Grilon3</th><th>Precio</th><th>Stock</th></tr>
+      <tr><td>M10IBL175CJ</td><td>PLA Blanco</td><td>19000</td><td>1.220</td></tr>
+    </table>
+    """
+    item, = parse_filamentos3d_html(html, SOURCES["filamentos3d"], "2026-12-21")
+    assert item.stock_quantity == 1220
 
 
 def test_parse_filamentos3d_html_skips_section_rows_without_stock():
@@ -108,6 +120,8 @@ def test_parse_filamentos3d_html_skips_section_rows_without_stock():
       <tr><th>SKU Fábrica</th><th>Grilon3</th><th></th></tr>
       <tr><td></td><td>GRILON3 KITS LÁPIZ 3D</td><td></td></tr>
       <tr><td></td><td>SUBMARCA 3NMAX (PVP LIBRE)</td><td></td></tr>
+        <tr><td></td><td>GRILON3 PLA SERIE LIMITADA</td><td></td></tr>
+        <tr><td>M10ICA175CJ</td><td>GRILON3 PLA 920_SL_CARPINCHO 1.75 MM X 1 KG</td><td>34</td></tr>
       <tr><td>M09IBL175CJ</td><td>GRILON3 ABS 01_BLANCO 1.75 MM X 1 KG</td><td>93</td></tr>
     </table>
     """
@@ -115,4 +129,8 @@ def test_parse_filamentos3d_html_skips_section_rows_without_stock():
 
     items = parse_filamentos3d_html(html, source, updated_at="2026-05-12T12:00:00Z")
 
-    assert [item.original_name for item in items] == ["GRILON3 ABS 01_BLANCO 1.75 MM X 1 KG"]
+    assert [item.original_name for item in items] == [
+        "GRILON3 PLA 920_SL_CARPINCHO 1.75 MM X 1 KG",
+        "GRILON3 ABS 01_BLANCO 1.75 MM X 1 KG",
+    ]
+    assert [item.stock_quantity for item in items] == [34, 93]

@@ -6,6 +6,7 @@ import unicodedata
 
 import requests
 
+from centraldefilamentos.connectors.stock_quantity import parse_stock_quantity as _parse_stock
 from centraldefilamentos.models import RawStockItem
 from centraldefilamentos.providers import SourceConfig
 
@@ -36,6 +37,14 @@ def fetch_sheet_items(
 def parse_sheet_csv(csv_text: str, source: SourceConfig, updated_at: str) -> list[RawStockItem]:
     rows = list(csv.reader(io.StringIO(csv_text)))
     header_index, columns = _find_header_row(rows, source)
+    code_headers = [_normalize_header(value) for value in rows[header_index]]
+    if source.id == "mundoinsumos" and len(rows) > header_index + 1:
+        second_row = [_normalize_header(value) for value in rows[header_index + 1]]
+        if "sku fabrica" in second_row or "ean13" in second_row:
+            code_headers = second_row
+            header_index += 1
+    sku_column = _find_column(code_headers, ["sku fabrica", "sku"])
+    ean_column = _find_column(code_headers, ["ean13", "ean"])
     items: list[RawStockItem] = []
     skip_non_filament_section = False
 
@@ -61,6 +70,7 @@ def parse_sheet_csv(csv_text: str, source: SourceConfig, updated_at: str) -> lis
         if columns["brand"] is not None:
             brand_hint = _cell(row, columns["brand"]) or source.brand_hint
 
+        ean = _cell(row, ean_column)
         items.append(
             RawStockItem(
                 source_id=source.id,
@@ -72,6 +82,8 @@ def parse_sheet_csv(csv_text: str, source: SourceConfig, updated_at: str) -> lis
                 source_url=source.source_url,
                 brand_hint=brand_hint,
                 updated_at=updated_at,
+                provider_sku=_cell(row, sku_column),
+                provider_ean=ean if len(ean) == 13 and ean.isdecimal() else "",
             )
         )
     return items
@@ -83,9 +95,9 @@ def _find_header_row(rows: list[list[str]], source: SourceConfig) -> tuple[int, 
         name_column = _find_column(normalized, NAME_COLUMNS)
         stock_column = _find_column(normalized, STOCK_COLUMNS)
         brand_column = _find_column(normalized, BRAND_COLUMNS)
-        if name_column is not None:
+        if name_column is not None and stock_column is not None:
             return index, {"name": name_column, "stock": stock_column, "brand": brand_column}
-    raise ValueError(f"No product column found for {source.id}")
+    raise ValueError(f"No product and stock columns found for {source.id}")
 
 
 def _find_column(normalized_headers: list[str], candidates: list[str]) -> int | None:
@@ -94,25 +106,6 @@ def _find_column(normalized_headers: list[str], candidates: list[str]) -> int | 
         if normalized in normalized_candidates:
             return index
     return None
-
-
-def _parse_stock(value: str) -> int | None:
-    cleaned = value.strip()
-    if cleaned == "":
-        return None
-    if cleaned.startswith(("-", "−")):
-        return None
-
-    lowered = cleaned.lower()
-    if lowered in {"n/d", "#n/d", "n/a", "#n/a", "na", "nan"}:
-        return None
-    if "sin" in lowered or lowered == "no":
-        return 0
-
-    digits = "".join(char for char in cleaned if char.isdigit())
-    if digits == "":
-        return None
-    return int(digits)
 
 
 def _cell(row: list[str], index: int | None) -> str:

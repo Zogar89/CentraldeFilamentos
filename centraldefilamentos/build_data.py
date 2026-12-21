@@ -29,6 +29,7 @@ from centraldefilamentos.material_appearance import resolve_material_appearance
 from centraldefilamentos.material_swatches import estimated_material_swatch_url, material_swatch_url
 from centraldefilamentos.models import (
     ManufacturerInfo,
+    NormalizedFields,
     Offer,
     ProductGroup,
     ProviderStats,
@@ -36,7 +37,13 @@ from centraldefilamentos.models import (
     SourceStatus,
     StockStatus,
 )
-from centraldefilamentos.normalize import COLOR_RULES, build_display_name, build_product_id, normalize_record
+from centraldefilamentos.normalize import (
+    COLOR_RULES,
+    GRILON3_PLA_LINES,
+    build_display_name,
+    build_product_id,
+    normalize_record,
+)
 from centraldefilamentos.providers import MANUFACTURERS, SOURCES, SourceConfig
 from centraldefilamentos.source_freshness import apply_source_freshness
 from centraldefilamentos.thumbnails import thumbnail_url_for
@@ -153,7 +160,7 @@ def build_payload(
     products.sort(key=_product_sort_key)
 
     source_statuses = [
-        _source_status(source, raw_items, generated, source_errors.get(source.id, ""))
+        _source_status(source, grouped.values(), generated, source_errors.get(source.id, ""))
         for source in sorted(sources.values(), key=_source_sort_key)
     ]
 
@@ -1028,6 +1035,12 @@ def _grilon3_metadata_for_fields(metadata: Mapping[str, dict[str, str]], fields)
     exact = metadata.get(_grilon3_metadata_cache_key(fields), {})
     unknown_diameter = metadata.get(_grilon3_metadata_unknown_diameter_cache_key(fields), {})
     legacy = metadata.get(_grilon3_metadata_legacy_cache_key(fields), {})
+    if fields.diameter_mm == 2.85:
+        # Older entries without a diameter can carry codes for 1.75 mm spools.
+        legacy = {}
+        unknown_diameter = {}
+    if fields.weight_g and fields.weight_g >= 2500:
+        legacy = {}
     legacy = _strip_large_presentation_metadata(legacy, fields)
     unknown_diameter = _strip_large_presentation_metadata(unknown_diameter, fields)
     exact = _strip_large_presentation_metadata(exact, fields)
@@ -1231,25 +1244,38 @@ def _offer_from_raw(item: RawStockItem) -> Offer:
         stock_status=_stock_status(item.stock_quantity),
         source_url=item.source_url,
         updated_at=item.updated_at,
+        provider_sku=item.provider_sku,
+        provider_ean=item.provider_ean,
     )
 
 
 def _add_offer_to_group(group: dict[str, object], offer: Offer) -> None:
     offers = group["offers"]  # type: ignore[assignment]
     for index, existing_offer in enumerate(offers):
-        if not _is_same_provider_alias(existing_offer, offer):
+        if not _is_same_provider_alias(existing_offer, offer, group["fields"]):
             continue
         offers[index] = _preferred_offer(existing_offer, offer)
         return
     offers.append(offer)
 
 
-def _is_same_provider_alias(left: Offer, right: Offer) -> bool:
-    return (
-        left.source_id == right.source_id
-        and left.provider_name == right.provider_name
-        and _canonical_offer_name(left.original_name) == _canonical_offer_name(right.original_name)
+def _is_same_provider_alias(left: Offer, right: Offer, fields: NormalizedFields) -> bool:
+    if left.source_id != right.source_id or left.provider_name != right.provider_name:
+        return False
+    names = [_canonical_offer_name(offer.original_name) for offer in (left, right)]
+    if names[0] == names[1]:
+        return True
+    if fields.brand == "Grilon3" and fields.variant == "PLA Boutique" and fields.color == "Perla":
+        return names[0].replace("PERLA CALIDO", "PERLA") == names[1].replace("PERLA CALIDO", "PERLA")
+    if build_product_id(fields) not in GRILON3_PLA_LINES:
+        return False
+    # Only collapse different commercial names within a verified presentation.
+    pattern = (
+        r"\bPLA\s+(?:PRO HYPER|HYPER|850)\b"
+        if fields.variant == "PLA 850"
+        else r"\bPLA\s+(?:FAST|INGEO)\b"
     )
+    return re.sub(pattern, "PLA", names[0]) == re.sub(pattern, "PLA", names[1])
 
 
 def _preferred_offer(left: Offer, right: Offer) -> Offer:
@@ -1337,11 +1363,16 @@ def _fetch_source_items(source: SourceConfig, updated_at: str) -> list[RawStockI
 
 def _source_status(
     source: SourceConfig,
-    raw_items: list[RawStockItem],
+    groups: Iterable[Mapping[str, object]],
     generated_at: str,
     error_message: str = "",
 ) -> SourceStatus:
-    source_items = [item for item in raw_items if item.source_id == source.id]
+    source_items = [
+        (offer, group["fields"].weight_g)
+        for group in groups
+        for offer in group["offers"]
+        if offer.source_id == source.id
+    ]
     stats = _provider_stats(source_items)
     status = "error" if error_message else "ok"
     return SourceStatus(
@@ -1363,25 +1394,24 @@ def _source_status(
     )
 
 
-def _provider_stats(items: list[RawStockItem]) -> ProviderStats:
+def _provider_stats(items: list[tuple[Offer, int | None]]) -> ProviderStats:
     total_stock_units = 0
     total_stock_kg = 0.0
     product_count = len(items)
     in_stock_product_count = 0
     out_of_stock_product_count = 0
 
-    for item in items:
+    for item, weight_g in items:
         if item.stock_quantity is None:
             continue
         if item.stock_quantity == 0:
             out_of_stock_product_count += 1
             continue
         if item.stock_quantity > 0:
-            fields = normalize_record(item)
             in_stock_product_count += 1
             total_stock_units += item.stock_quantity
-            if fields.weight_g is not None:
-                total_stock_kg += item.stock_quantity * fields.weight_g / 1000
+            if weight_g is not None:
+                total_stock_kg += item.stock_quantity * weight_g / 1000
 
     return ProviderStats(
         total_stock_units=total_stock_units,

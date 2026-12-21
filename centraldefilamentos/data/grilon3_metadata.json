@@ -206,7 +206,9 @@
     "sku": "M03IGA175CJ"
   },
   "acetal-acetal-pom-gris-plata-175-1000-grilon3": {
-    "manufacturer_product_url": "https://grilon3.com.ar/categoria-producto/tecnicos/acetal/"
+    "ean": "7798049654621",
+    "manufacturer_product_url": "https://grilon3.com.ar/producto/acetal-gris-plata/",
+    "sku": "M03IGR175CJ"
   },
   "acetal-acetal-pom-negro-175-1000-grilon3": {
     "ean": "7798049654003",
@@ -639,6 +641,11 @@
     "pantone": "Pantone Black",
     "sku": "M77ING175CJ"
   },
+  "petg-nova-175-1000-grilon3": {
+    "ean": "7798049653808",
+    "manufacturer_product_url": "https://grilon3.com.ar/producto/filamento-3d-petg-clear-nova/",
+    "sku": "M77INV175CJ"
+  },
   "petg-petg-clear-clear-amarillo-175-1000-grilon3": {
     "ean": "7798049653754",
     "image_remote_url": "https://grilon3.com.ar/wp-content/uploads/2020/09/petg_clear_amarillo3.jpg",
@@ -716,8 +723,7 @@
   },
   "petg-petg-clear-nova-grilon3": {
     "ean": "7798049653808",
-    "image_remote_url": "https://grilon3.com.ar/wp-content/uploads/2020/09/pla_turquesa-350x350.jpg",
-    "image_url": "assets/grilon3/pla-turquesa-350x350-cd184f30.jpg",
+    "manufacturer_product_url": "https://grilon3.com.ar/producto/filamento-3d-petg-clear-nova/",
     "sku": "M77INV175CJ"
   },
   "pla-amarillo-175-1000-grilon3": {
@@ -1063,6 +1069,10 @@
     "manufacturer_product_url": "https://grilon3.com.ar/producto/pla-piel-720/",
     "pantone": "Pantone 720",
     "sku": "M10IPI175CJ-1"
+  },
+  "pla-piel-720-175-4000-grilon3": {
+    "ean": "7798049657417",
+    "sku": "M10IP1175C4"
   },
   "pla-piel-720-grilon3": {
     "ean": "7798049654560",

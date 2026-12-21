@@ -20,6 +20,8 @@ class RawStockItem:
     source_url: str
     brand_hint: str = ""
     updated_at: str = ""
+    provider_sku: str = ""
+    provider_ean: str = ""
 
 
 @dataclass(frozen=True)
@@ -46,9 +48,15 @@ class Offer:
     stock_status: StockStatus
     source_url: str
     updated_at: str
+    provider_sku: str = ""
+    provider_ean: str = ""
 
     def to_dict(self) -> dict[str, object]:
-        return asdict(self)
+        data = asdict(self)
+        for key in ("provider_sku", "provider_ean"):
+            if not data[key]:
+                del data[key]
+        return data
 
 
 @dataclass(frozen=True)

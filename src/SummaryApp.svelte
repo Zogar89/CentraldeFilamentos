@@ -26,6 +26,7 @@
     formatDate,
     formatWeightLabel,
     lineLabel,
+    lineSearchAliases,
     lineOptionLabel,
     matchesSearchTerms,
     productBaseName,
@@ -159,6 +160,7 @@
     if (selectedColorChoice && !matchesColorSelection(product, selectedColorChoice)) return false;
     const queryFields = [
       product.display_name,
+      lineSearchAliases(product),
       product.material,
       product.variant,
       product.subrange,
@@ -167,7 +169,7 @@
       product.sku,
       product.ean,
       product.brand,
-      ...(product.offers || []).map((offer) => offer.original_name),
+      ...(product.offers || []).flatMap((offer) => [offer.original_name, offer.provider_sku, offer.provider_ean]),
     ];
     if (filters.query && !matchesSearchTerms(filters.query.toLowerCase().trim(), queryFields)) return false;
     if (filters.variant && lineLabel(product) !== filters.variant) return false;

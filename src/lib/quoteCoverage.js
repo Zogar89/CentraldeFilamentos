@@ -39,7 +39,7 @@ export function buildProviderCoverage(items, products, sources) {
 export function quoteItemMessageLine(entry) {
   const item = entry.item || entry;
   const providerName = entry.offer?.original_name || item.productName || item.displayName || "Filamento";
-  const code = quoteItemCode(item);
+  const code = entry.offer?.provider_sku || entry.offer?.provider_ean || quoteItemCode(item);
   return `- ${quoteQuantityLabel(item.quantity)} · ${providerName}${code ? ` · Cod. ${code}` : ""}`;
 }
 

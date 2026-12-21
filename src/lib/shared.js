@@ -2,6 +2,8 @@ export const siteContactUrl = "https://github.com/Zogar89/CentraldeFilamentos/is
 export const siteRepoUrl = "https://github.com/Zogar89/CentraldeFilamentos";
 
 export const lineMeta = {
+  "PLA Fast": { label: "PLA Fast", quickLabel: "Fast", quickTone: "pla", help: "PLA común de Grilon3, también publicado como Ingeo o G1.", rank: 11 },
+  "PLA Hyper": { label: "PLA Hyper", quickLabel: "Hyper", quickTone: "plus", help: "Línea de Grilon3 también publicada como Pro Hyper o PLA 850.", rank: 12 },
   "PLA Standard": { label: "PLA Standard", quickLabel: "PLA", quickTone: "pla", help: "PLA comun: facil de imprimir y el mas buscado para piezas generales.", rank: 10 },
   "PLA+": { label: "PLA+", quickLabel: "PLA+", quickTone: "plus", help: "PLA modificado: suele buscarse por mejor resistencia o terminacion.", rank: 20 },
   "PLA Flexible": { label: "PLA Flexible", quickLabel: "Flex", quickTone: "flex", help: "PLA+ flexible de 3N3/3NFLEX: piezas con algo de elasticidad.", rank: 25 },
@@ -14,7 +16,7 @@ export const lineMeta = {
   "PLA Silk": { label: "PLA Silk", quickLabel: "Silk", quickTone: "silk", help: "PLA de acabado brillante/sedoso, muy usado en piezas decorativas.", rank: 61 },
   "PLA Boutique": { label: "PLA Boutique", quickLabel: "Boutique", quickTone: "boutique", help: "Linea de colores especiales de Grilon3.", rank: 62 },
   "PLA Wood": { label: "PLA Wood", quickLabel: "Wood", quickTone: "wood", help: "PLA con terminacion tipo madera.", rank: 63 },
-  "PLA 850": { label: "PLA 850 - tecnico", help: "PLA de linea especifica, distinto del PLA Standard.", rank: 70 },
+  "PLA 850": { label: "PLA 850", help: "Incluye los maxicarretes de Grilon3 de 2,5 kg.", rank: 70 },
   "PLA 870": { label: "PLA 870 - tecnico", help: "PLA de linea especifica, distinto del PLA Standard.", rank: 71 },
   "PLA Zeta": { label: "PLA Zeta - translucido/especial", help: "Linea especial de Grilon3; no es PLA Standard.", rank: 72 },
   "PETG Clear": { label: "PETG Clear - translucido", help: "PETG translucido/clear para piezas donde importa el pasaje de luz.", rank: 80 },
@@ -27,7 +29,7 @@ export const lineMeta = {
   "Sampler / lápiz 3D": { label: "Sampler / lápiz 3D", help: "Muestras cortas en metros, pensadas para lápiz 3D o prueba de material; no son bobinas.", rank: 130 },
 };
 
-export const quickLineValues = ["PLA Standard", "PLA+", "PLA Flexible", "PETG", "ABS", "PLA Astra", "PLA Silk", "PLA Boutique", "PLA Wood", "TPU", "Nylon 6"];
+export const quickLineValues = ["PLA Standard", "PLA Fast", "PLA Hyper", "PLA+", "PLA Flexible", "PETG", "ABS", "PLA Astra", "PLA Silk", "PLA Boutique", "PLA Wood", "TPU", "Nylon 6"];
 
 export const zoneOrder = {
   "Zona Norte": 0,
@@ -95,8 +97,19 @@ export function formatWeightLabel(weightG) {
 
 export function lineLabel(product) {
   if (isSamplerProduct(product)) return "Sampler / lápiz 3D";
+  if (["PLA Fast", "PLA Hyper"].includes(product.subrange)) return product.subrange;
   if (!product.variant && product.material === "PLA") return "PLA Standard";
   return product.variant || product.material || "Sin clasificar";
+}
+
+export function lineSearchAliases(product) {
+  if (product.brand !== "Grilon3") return "";
+  const line = lineLabel(product);
+  if (line === "PLA Fast") return "PLA común Standard Ingeo";
+  if (line === "PLA Hyper") return "PLA Pro Hyper";
+  if (line === "PLA 870") return "PLA NT 870";
+  if (line === "PLA 850" && product.weight_g === 2500) return "PLA Pro Hyper";
+  return "";
 }
 
 export function lineOptionLabel(line) {

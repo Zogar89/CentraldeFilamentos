@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-import re
 import unicodedata
 
 from bs4 import BeautifulSoup
 import requests
 
+from centraldefilamentos.connectors.stock_quantity import parse_stock_quantity
 from centraldefilamentos.models import RawStockItem
 from centraldefilamentos.providers import SourceConfig
 
@@ -32,8 +32,9 @@ def parse_filamentos3d_html(html_text: str, source: SourceConfig, updated_at: st
 
     for table in tables:
         columns = _table_columns(table)
-        if columns["name"] is None:
+        if columns["name"] is None or columns["stock"] is None:
             continue
+        sku_column = _find_header([_normalize_header(cell) for cell in table[0]], {"sku fabrica", "sku"})
 
         for row in table:
             cells = [_clean_text(cell) for cell in row]
@@ -44,7 +45,7 @@ def parse_filamentos3d_html(html_text: str, source: SourceConfig, updated_at: st
             if not original_name:
                 continue
 
-            stock_quantity = _parse_stock(_cell(cells, columns["stock"]))
+            stock_quantity = parse_stock_quantity(_cell(cells, columns["stock"]))
             if _is_non_product_row(original_name, stock_quantity):
                 continue
             items.append(
@@ -58,6 +59,7 @@ def parse_filamentos3d_html(html_text: str, source: SourceConfig, updated_at: st
                     source_url=source.source_url,
                     brand_hint=source.brand_hint,
                     updated_at=updated_at,
+                    provider_sku=_cell(cells, sku_column),
                 )
             )
 
@@ -92,7 +94,10 @@ def _table_columns(table: list[list[str]]) -> dict[str, int | None]:
     stock_column = _find_header(headers, STOCK_HEADERS)
 
     if name_column is None and "grilon3" in headers:
-        return {"name": headers.index("grilon3"), "stock": headers.index("grilon3") + 1}
+        name_column = headers.index("grilon3")
+        adjacent = name_column + 1
+        if stock_column is None and (adjacent == len(headers) or not headers[adjacent]):
+            stock_column = adjacent
 
     if name_column is None:
         return {"name": None, "stock": None}
@@ -104,27 +109,6 @@ def _find_header(headers: list[str], candidates: set[str]) -> int | None:
         if header in candidates:
             return index
     return None
-
-
-def _parse_stock(value: str) -> int | None:
-    cleaned = value.strip()
-    if cleaned == "":
-        return None
-    if cleaned.startswith(("-", "−")):
-        return None
-
-    lowered = cleaned.lower()
-    if lowered in {"n/d", "#n/d", "n/a", "#n/a", "na", "nan"}:
-        return None
-    if "consult" in lowered or "sin dato" in lowered:
-        return None
-    if "sin stock" in lowered:
-        return 0
-
-    match = re.search(r"\d+", cleaned)
-    if match is None:
-        return None
-    return int(match.group(0))
 
 
 def _cell(cells: list[str], index: int | None) -> str:
@@ -142,7 +126,7 @@ def _is_non_product_row(original_name: str, stock_quantity: int | None) -> bool:
     normalized = _normalize_header(original_name)
     if stock_quantity is not None:
         return False
-    if normalized in {"grilon3", "3n3", "sampler grilon3"}:
+    if normalized in {"grilon3", "3n3", "sampler grilon3", "grilon3 pla serie limitada"}:
         return True
     return any(
         marker in normalized

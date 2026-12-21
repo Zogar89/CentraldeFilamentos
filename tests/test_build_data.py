@@ -212,6 +212,29 @@ def test_build_payload_orders_sources_north_west_south_and_counts_carretes():
     assert stats_by_id["grupo_senz"]["product_count"] == 1
 
 
+def test_grilon3_lines_match_cached_manufacturer_codes():
+    metadata = load_grilon3_metadata()
+    for product_id, expected in build_data.GRILON3_PLA_LINES.items():
+        assert metadata[product_id]["sku"] == expected["sku"]
+        assert metadata[product_id]["ean"] == expected["ean"]
+
+
+def test_verified_hyper_aliases_preserve_identity_and_provider_totals():
+    rows = [
+        raw("grupo_senz", "Grupo Senz", "Zona Oeste", f"GRILON3 PLA {line} BLANCO 1.75 MM X 1 KG", stock)
+        for line, stock in [("850", 3), ("PRO HYPER", 42), ("HYPER", 42)]
+    ]
+    rows.append(raw("mundoinsumos", "MundoInsumos", "Zona Norte", "GRILON3 PLA PRO HYPER 01_BLANCO 1.75 MM X 1 KG", 67))
+    payload = build_payload(rows, enrichments=build_grilon3_enrichments(rows, {}), generated_at="2026-12-21")
+    product, = payload["products"]
+    assert product["id"] == "pla-pla-850-blanco-175-1000-grilon3"
+    assert product["display_name"] == "PLA Hyper Blanco Grilon3 1 kg 1.75 mm"
+    assert product["ean"] == "7798049653372"
+    assert sorted(o["stock_quantity"] for o in product["offers"]) == [42, 67]
+    stats = next(s["stats"] for s in payload["sources"] if s["id"] == "grupo_senz")
+    assert (stats["total_stock_units"], stats["total_stock_kg"], stats["product_count"]) == (42, 42, 1)
+
+
 def test_build_payload_deduplicates_repeated_provider_rows():
     item = raw("filamentos3d", "Filamentos3D", "Zona Sur", "GRILON3 PLA Negro 1kg 1.75mm", 4, "Grilon3")
 
@@ -537,7 +560,7 @@ def test_build_payload_serializes_pla_subranges_without_changing_product_ids():
 
     assert products["pla-pla-astra-dark-175-1000-grilon3"]["subrange"] == "Astra"
     assert products["pla-pla-astra-dark-175-1000-grilon3"]["finish"] == "Glitter"
-    assert products["pla-negro-175-1000-grilon3"]["subrange"] == "Standard"
+    assert products["pla-negro-175-1000-grilon3"]["subrange"] == "PLA Fast"
     assert products["pla-negro-175-1000-grilon3"]["finish"] == ""
     assert products["petg-petg-clear-clear-azul-175-1000-grilon3"]["subrange"] == ""
     assert products["petg-petg-clear-clear-azul-175-1000-grilon3"]["finish"] == ""
@@ -1065,6 +1088,22 @@ def test_build_grilon3_enrichments_uses_local_metadata_cache(monkeypatch):
     assert enrichments["pla-negro-175-1000-grilon3"]["pantone"] == "Pantone Black"
     assert enrichments["pla-negro-175-1000-grilon3"]["sku"] == "M09INE175CJ"
     assert enrichments["pla-negro-175-1000-grilon3"]["ean"] == "7798049653037"
+
+
+def test_285_spools_only_use_matching_diameter_metadata(monkeypatch):
+    metadata = {
+        "pla-negro-grilon3": {"sku": "NEGRO175", "ean": "7798049653037"},
+        "pla-negro-unknown-1000-grilon3": {"sku": "UNKNOWN"},
+        "pla-negro-285-1000-grilon3": {"manufacturer_product_url": "https://grilon3.com.ar/producto/pla-negro-285/"},
+    }
+    monkeypatch.setattr("centraldefilamentos.build_data.load_grilon3_metadata", lambda: metadata)
+    item = raw("filamentos3d", "Filamentos3D", "Zona Sur", "GRILON3 PLA Negro 1kg 2.85mm", 4)
+    key = "pla-negro-285-1000-grilon3"
+    result = build_grilon3_enrichments([item], catalog={})[key]
+    assert result["manufacturer_product_url"].endswith("negro-285/")
+    assert not result["sku"] and not result["ean"]
+    metadata[key]["sku"] = "NEGRO285"
+    assert build_grilon3_enrichments([item], catalog={})[key]["sku"] == "NEGRO285"
 
 
 def test_build_grilon3_enrichments_prefers_presentation_specific_metadata(monkeypatch):
