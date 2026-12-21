@@ -1,14 +1,22 @@
 {
   "events": [
     {
-      "code": "publish_ok",
-      "level": "info",
-      "message": "La actualizacion paso los controles y se puede publicar."
+      "code": "source_error",
+      "level": "warning",
+      "message": "Filamentos3D quedó pendiente de actualización. Se mantiene el ultimo dato bueno de 2026-12-18T18:43:05-03:00.",
+      "source_id": "filamentos3d"
     }
   ],
-  "generated_at": "2026-12-18T18:43:05-03:00",
-  "last_good_sources": {},
+  "generated_at": "2026-12-21T15:11:03-03:00",
+  "last_good_sources": {
+    "filamentos3d": {
+      "generated_at": "2026-12-18T18:43:05-03:00",
+      "name": "Filamentos3D",
+      "product_count": 323,
+      "total_stock_units": 6554
+    }
+  },
   "should_publish": true,
-  "status": "ok",
-  "summary": "Publicacion habilitada. No se detectaron errores criticos."
+  "status": "degraded",
+  "summary": "Actualización parcial. Se publicaron las lecturas que pasaron los controles."
 }
