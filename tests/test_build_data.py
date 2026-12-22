@@ -1106,6 +1106,19 @@ def test_285_spools_only_use_matching_diameter_metadata(monkeypatch):
     assert build_grilon3_enrichments([item], catalog={})[key]["sku"] == "NEGRO285"
 
 
+def test_megafill_perla_frio_keeps_color_image_without_standard_spool_codes():
+    item = raw("filamentos3d", "Filamentos3D", "Zona Sur", "MEGAFILL GRILON3 BOUTIQUE PERLA FRIO 1.75 MM X 4 KG", 2)
+    payload = build_payload(
+        [item],
+        enrichments=build_grilon3_enrichments([item], catalog={}),
+        color_estimates=build_data.load_color_estimates(),
+    )
+    product = payload["products"][0]
+    assert product["id"] == "pla-pla-boutique-perla-frio-175-4000-grilon3"
+    assert product["estimated_color_source"] == "image_and_name"
+    assert product["sku"] != "M17IPE175CJ-1"
+
+
 def test_build_grilon3_enrichments_prefers_presentation_specific_metadata(monkeypatch):
     monkeypatch.setattr(
         "centraldefilamentos.build_data.load_grilon3_metadata",

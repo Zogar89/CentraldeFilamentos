@@ -1040,7 +1040,8 @@ def _grilon3_metadata_for_fields(metadata: Mapping[str, dict[str, str]], fields)
         legacy = {}
         unknown_diameter = {}
     if fields.weight_g and fields.weight_g >= 2500:
-        legacy = {}
+        # A shared color image can support estimates, but codes belong to each spool size.
+        legacy = {key: legacy[key] for key in ("image_url", "image_remote_url") if key in legacy}
     legacy = _strip_large_presentation_metadata(legacy, fields)
     unknown_diameter = _strip_large_presentation_metadata(unknown_diameter, fields)
     exact = _strip_large_presentation_metadata(exact, fields)
