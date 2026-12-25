@@ -47,7 +47,9 @@ def test_fetch_filamentos3d_items_downloads_source_url(monkeypatch):
         def raise_for_status(self):
             calls.append("raise_for_status")
 
-    def fake_get(url, timeout):
+    def fake_get(url, timeout, headers):
+        assert headers["User-Agent"] == "CentralDeFilamentos/1.0 (+https://zogar89.github.io/CentraldeFilamentos/)"
+        assert "text/html" in headers["Accept"]
         calls.append((url, timeout))
         return Response()
 

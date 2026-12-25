@@ -11,6 +11,7 @@ from centraldefilamentos.providers import SourceConfig
 
 NAME_HEADERS = {"producto", "nombre", "descripcion", "descripción", "detalle"}
 STOCK_HEADERS = {"stock", "cantidad", "disponible", "unidades"}
+STOCK_USER_AGENT = "CentralDeFilamentos/1.0 (+https://zogar89.github.io/CentraldeFilamentos/)"
 
 
 def fetch_filamentos3d_items(
@@ -18,7 +19,11 @@ def fetch_filamentos3d_items(
     updated_at: str,
     timeout_seconds: int = 30,
 ) -> list[RawStockItem]:
-    response = requests.get(source.source_url, timeout=timeout_seconds)
+    response = requests.get(
+        source.source_url,
+        headers={"User-Agent": STOCK_USER_AGENT, "Accept": "text/html, application/xhtml+xml"},
+        timeout=timeout_seconds,
+    )
     response.raise_for_status()
     items = parse_filamentos3d_html(response.text, source, updated_at)
     if not items:
