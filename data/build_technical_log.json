@@ -35,11 +35,11 @@
     {
       "code": "source_error",
       "level": "warning",
-      "message": "HTTPSConnectionPool(host='filamentos3d.com.ar', port=443): Max retries exceeded with url: /grilon3.php (Caused by NewConnectionError(\"HTTPSConnection(host='filamentos3d.com.ar', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))",
+      "message": "403 Client Error: Forbidden for url: https://filamentos3d.com.ar/grilon3.php",
       "source_id": "filamentos3d"
     }
   ],
-  "generated_at": "2026-12-25T01:17:28-03:00",
+  "generated_at": "2026-12-25T01:20:30-03:00",
   "last_good_sources": {
     "filamentos3d": {
       "generated_at": "2026-12-18T18:43:05-03:00",
@@ -86,16 +86,16 @@
           "name": "Grupo Senz",
           "product_count": 242,
           "status": "ok",
-          "total_stock_units": 7121
+          "total_stock_units": 8573
         },
         "mundoinsumos": {
           "name": "MundoInsumos",
           "product_count": 241,
           "status": "ok",
-          "total_stock_units": 5132
+          "total_stock_units": 6543
         }
       },
-      "total_stock_units": 18807
+      "total_stock_units": 21670
     }
   },
   "should_publish": true,
