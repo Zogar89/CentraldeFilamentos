@@ -1,11 +1,8 @@
 {
   "checks": [
     {
-      "failed_sources": [
-        "filamentos3d"
-      ],
       "name": "source_errors",
-      "status": "warning"
+      "status": "passed"
     },
     {
       "name": "enrichment",
@@ -22,41 +19,33 @@
     },
     {
       "name": "non_empty_catalog",
-      "product_count": 385,
+      "product_count": 368,
       "status": "passed"
     },
     {
-      "drop_ratio": 0.0,
+      "drop_ratio": 0.0442,
       "name": "product_count_drop",
       "status": "passed"
     }
   ],
   "events": [
     {
-      "code": "source_error",
-      "level": "warning",
-      "message": "403 Client Error: Forbidden for url: https://filamentos3d.com.ar/grilon3.php",
-      "source_id": "filamentos3d"
+      "code": "publish_ok",
+      "level": "info",
+      "message": "Build quality checks passed."
     }
   ],
-  "generated_at": "2026-12-25T01:20:30-03:00",
-  "last_good_sources": {
-    "filamentos3d": {
-      "generated_at": "2026-12-18T18:43:05-03:00",
-      "name": "Filamentos3D",
-      "product_count": 323,
-      "total_stock_units": 6554
-    }
-  },
+  "generated_at": "2026-12-25T01:42:26-03:00",
+  "last_good_sources": {},
   "metrics": {
     "current": {
-      "product_count": 385,
+      "product_count": 368,
       "sources": {
         "filamentos3d": {
           "name": "Filamentos3D",
-          "product_count": 323,
-          "status": "error",
-          "total_stock_units": 6554
+          "product_count": 322,
+          "status": "ok",
+          "total_stock_units": 4848
         },
         "grupo_senz": {
           "name": "Grupo Senz",
@@ -71,7 +60,7 @@
           "total_stock_units": 6543
         }
       },
-      "total_stock_units": 21670
+      "total_stock_units": 19964
     },
     "previous": {
       "product_count": 385,
@@ -99,6 +88,6 @@
     }
   },
   "should_publish": true,
-  "status": "degraded",
-  "summary": "Actualización parcial. Se publicaron las lecturas que pasaron los controles."
+  "status": "ok",
+  "summary": "Publicacion habilitada. No se detectaron errores criticos."
 }
