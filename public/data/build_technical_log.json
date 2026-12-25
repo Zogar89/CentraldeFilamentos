@@ -23,7 +23,7 @@
       "status": "passed"
     },
     {
-      "drop_ratio": 0.0442,
+      "drop_ratio": 0.0,
       "name": "product_count_drop",
       "status": "passed"
     }
@@ -35,7 +35,7 @@
       "message": "Build quality checks passed."
     }
   ],
-  "generated_at": "2026-12-25T01:42:26-03:00",
+  "generated_at": "2026-12-25T16:27:48-03:00",
   "last_good_sources": {},
   "metrics": {
     "current": {
@@ -63,13 +63,13 @@
       "total_stock_units": 19964
     },
     "previous": {
-      "product_count": 385,
+      "product_count": 368,
       "sources": {
         "filamentos3d": {
           "name": "Filamentos3D",
-          "product_count": 323,
-          "status": "error",
-          "total_stock_units": 6554
+          "product_count": 322,
+          "status": "ok",
+          "total_stock_units": 4848
         },
         "grupo_senz": {
           "name": "Grupo Senz",
@@ -84,7 +84,7 @@
           "total_stock_units": 6543
         }
       },
-      "total_stock_units": 21670
+      "total_stock_units": 19964
     }
   },
   "should_publish": true,
