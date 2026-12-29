@@ -1,33 +1,6 @@
 {
   "days": [
     {
-      "captured_at": "2026-11-10T16:28:58-03:00",
-      "checks": [
-        {
-          "captured_at": "2026-11-10T16:28:58-03:00",
-          "providers": {
-            "filamentos3d": 12993,
-            "grupo_senz": 3465,
-            "mundoinsumos": 5631
-          }
-        },
-        {
-          "captured_at": "2026-11-10T22:06:23-03:00",
-          "providers": {
-            "filamentos3d": 12727,
-            "grupo_senz": 3465,
-            "mundoinsumos": 5358
-          }
-        }
-      ],
-      "date": "2026-11-10",
-      "providers": {
-        "filamentos3d": 12993,
-        "grupo_senz": 3465,
-        "mundoinsumos": 5631
-      }
-    },
-    {
       "captured_at": "2026-11-11T16:24:37-03:00",
       "checks": [
         {
@@ -699,6 +672,25 @@
         "filamentos3d": 4541,
         "grupo_senz": 8453,
         "mundoinsumos": 6315
+      }
+    },
+    {
+      "captured_at": "2026-12-29T17:57:35-03:00",
+      "checks": [
+        {
+          "captured_at": "2026-12-29T17:57:35-03:00",
+          "providers": {
+            "filamentos3d": 9514,
+            "grupo_senz": 7799,
+            "mundoinsumos": 6256
+          }
+        }
+      ],
+      "date": "2026-12-29",
+      "providers": {
+        "filamentos3d": 9514,
+        "grupo_senz": 7799,
+        "mundoinsumos": 6256
       }
     }
   ]
